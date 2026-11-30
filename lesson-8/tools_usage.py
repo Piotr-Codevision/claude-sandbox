@@ -2,6 +2,7 @@
 
 from dotenv import load_dotenv
 from anthropic import Anthropic
+from anthropic.types import ToolParam
 from datetime import datetime, timedelta
 
 # Load enf variables
@@ -46,6 +47,22 @@ def get_current_datetime(date_format="%Y-%m-%d %H:%M:%S"):
         raise ValueError("date_format cannot be empty")
     return datetime.now().strftime(date_format)
 
+get_current_datetime_schema = ToolParam({
+    "name": "get_current_datetime",
+    "description": "Returns the current date and time formatted according to the specified format",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "date_format": {
+                "type": "string",
+                "description": "A string specifying the format of the returned datetime. Uses Python's strftime format codes.",
+                "default": "%Y-%m-%d %H:%M:%S"
+            }
+        },
+        "required": []
+    }
+})
+
 def add_duration_to_datetime(
     datetime_str, duration=0, unit="days", input_format="%Y-%m-%d"):
     date = datetime.strptime(datetime_str, input_format)
@@ -68,7 +85,24 @@ def add_duration_to_datetime(
 # List of messages
 messages = []
 
-#date = "2026-11-30"
-#new_date = add_duration_to_datetime(date, duration=60, unit="minutes")
-#print(new_date)
-print(get_current_datetime())
+messages.append(
+    {
+        "role": "user",
+        "content": "What is the exact time, formatted as HH:MM::SS?"
+    }
+)
+
+response = client.messages.create(
+    model = model,
+    max_tokens = 1000,
+    messages = messages,
+    tools = [get_current_datetime_schema]
+)
+
+# print(response)
+messages.append({
+    "user": "assistant",
+    "content": response.content
+})
+
+print(messages)

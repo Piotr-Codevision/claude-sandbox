@@ -99,10 +99,29 @@ response = client.messages.create(
     tools = [get_current_datetime_schema]
 )
 
-# print(response)
 messages.append({
-    "user": "assistant",
+    "role": "assistant",
     "content": response.content
 })
 
-print(messages)
+tool_use = next(b for b in response.content if b.type == "tool_use")
+print(tool_use.input)
+
+current_datetime = get_current_datetime(**tool_use.input)
+messages.append({
+    "role": "user",
+    "content": [{
+        "type": "tool_result",
+        "tool_use_id": tool_use.id,
+        "content": current_datetime,
+        "is_error": False
+    }]
+})
+
+final_response = client.messages.create(
+    model = model,
+    max_tokens = 1000,
+    messages = messages,
+    tools = [get_current_datetime_schema]
+)
+print(final_response.content[0].text)

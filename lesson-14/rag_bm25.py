@@ -310,4 +310,7 @@ add_user_message(
     """)
 
 response = chat(messages)
-print(response.content[0].text)
+if response.content and response.content[0].type == "text":
+    print(response.content[0].text)
+else:
+    print("Response is missing any text")

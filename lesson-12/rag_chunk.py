@@ -50,8 +50,8 @@ def chat(messages, system=None, stop_sequences=[], tools=None):
 
 class VectorIndex:
     def __init__(self) -> None:
-        self._vectors: list[np.ndarray] = []   # znormalizowane wektory (długość 1)
-        self._docs: list[dict[str, Any]] = []  # metadane, np. {"content": "..."}
+        self._vectors: list[np.ndarray] = []   # normalized vectors (length 1)
+        self._docs: list[dict[str, Any]] = []  # metadata, e.g. {"content": "..."}
         self._dim: int | None = None
         self._matrix: np.ndarray | None = None  # cache macierzy (n, dim)
 
@@ -59,7 +59,7 @@ class VectorIndex:
         return len(self._docs)
 
     def add_vector(self, vector: Sequence[float], document: dict[str, Any]) -> None:
-        """Dodaje wektor razem z dokumentem (oryginalnym tekstem + metadanymi)."""
+        """Adds a vector together with its document (original text + metadata)."""
         v = np.asarray(vector, dtype=np.float32)
         if v.ndim != 1:
             raise ValueError(f"Wektor musi być 1-wymiarowy, a ma kształt {v.shape}")
@@ -72,15 +72,15 @@ class VectorIndex:
         if norm == 0:
             raise ValueError("Wektor zerowy nie ma kierunku, więc nie da się policzyć cosinusa")
 
-        # Normalizacja przy dodawaniu: cosinus sprowadza się wtedy do iloczynu skalarnego.
+        # Normalize on insert: cosine similarity then reduces to a dot product.
         self._vectors.append(v / norm)
         self._docs.append(document)
-        self._matrix = None  # unieważnij cache
+        self._matrix = None  # invalidate cache
 
     def search(
         self, query_vector: Sequence[float], k: int = 1
     ) -> list[tuple[dict[str, Any], float]]:
-        """Zwraca k najbliższych dokumentów jako listę (dokument, odległość_cosinusowa)."""
+        """Returns the k nearest documents as a list of (document, cosine_distance)."""
         if not self._docs:
             return []
         q = np.asarray(query_vector, dtype=np.float32)
@@ -94,20 +94,20 @@ class VectorIndex:
         if self._matrix is None:
             self._matrix = np.vstack(self._vectors)
 
-        distances = 1.0 - self._matrix @ q          # odległość cosinusowa dla wszystkich
+        distances = 1.0 - self._matrix @ q          # cosine distance for all vectors
         k = min(k, len(self._docs))
-        top = np.argpartition(distances, k - 1)[:k]  # k najmniejszych bez pełnego sortowania
-        top = top[np.argsort(distances[top])]        # posortuj tylko te k
+        top = np.argpartition(distances, k - 1)[:k]  # k smallest without a full sort
+        top = top[np.argsort(distances[top])]        # sort only those k
         return [(self._docs[i], float(distances[i])) for i in top]
 
-    # --- opcjonalnie: zapis/odczyt, żeby nie liczyć embeddingów za każdym razem ---
+    # --- optional: save/load, so embeddings don't have to be recomputed every time ---
     def save(self, path: str) -> None:
         with open(path, "wb") as f:
             pickle.dump({"vectors": self._vectors, "docs": self._docs, "dim": self._dim}, f)
 
     @classmethod
     def load(cls, path: str) -> "VectorIndex":
-        # UWAGA: pickle ładuj tylko z plików, którym ufasz.
+        # WARNING: only load pickle files from sources you trust.
         with open(path, "rb") as f:
             data = pickle.load(f)
         idx = cls()
@@ -190,7 +190,7 @@ for embedding, chunk in zip(embeddings, chunks):
     store.add_vector(embedding, {"content": chunk})
 
 # RAG step 4. User asks a question. Generate an embedding for it
-user_embedding = generate_embedding("What sis the software engineering dept do last year?")
+user_embedding = generate_embedding("What did the software engineering dept do last year?")
 
 # RAG step 5. Search the store with the embedding, finr the 2 most relevant chunks
 results = store.search(user_embedding, 2)

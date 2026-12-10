@@ -109,3 +109,11 @@ To fully implement the MCP features:
 ### Linting and Typing Check
 
 There are no lint or type checks implemented.
+
+### Hints
+
+Running the inspector:
+
+```
+npx @modelcontextprotocol/inspector mcp run mcp_server.py
+```

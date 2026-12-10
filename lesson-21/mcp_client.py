@@ -72,8 +72,9 @@ class MCPClient:
         if isinstance(resource, types.TextResourceContents):
             if resource.mimeType == "application/json":
                 return json.loads(resource.text)
-            
-        return resource.text
+            return resource.text
+
+        raise ValueError(f"Unsupported resource content type for {uri}")
 
     async def cleanup(self):
         await self._exit_stack.aclose()
@@ -90,8 +91,7 @@ class MCPClient:
 # For testing
 async def main():
     async with MCPClient(
-        # If using Python without UV, update command to 'python' and remove "run" from args.
-        command="python3",
+        command=sys.executable,
         args=["mcp_server.py"],
     ) as _client:
         result = await _client.list_tools()

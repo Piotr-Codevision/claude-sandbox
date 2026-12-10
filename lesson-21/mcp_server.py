@@ -17,7 +17,7 @@ docs = {
 # Write a tool to read a doc
 @mcp.tool(
     name="read_document",
-    description="Read the contents of a document and return its as a string."
+    description="Read the contents of a document and return it as a string."
 )
 def read_document(
     doc_id: str = Field(description="Id of the document to read")
@@ -41,7 +41,11 @@ def edit_document(
     if doc_id not in docs:
         raise ValueError(f"Doc with id {doc_id} not found")
 
+    if old_str not in docs[doc_id]:
+        raise ValueError(f"Text to replace not found in doc {doc_id}")
+
     docs[doc_id] = docs[doc_id].replace(old_str, new_str)
+    return docs[doc_id]
 
 # Write a resource to return all doc id's
 @mcp.resource(
@@ -49,12 +53,12 @@ def edit_document(
     mime_type="application/json"
 )
 def list_docs() -> list[str]:
-     return list(docs.keys())
+    return list(docs.keys())
 
 # Write a resource to return the contents of a particular doc
 @mcp.resource(
-    "docs://documents.{doc_id}",
-    mime_type="plain/text"
+    "docs://documents/{doc_id}",
+    mime_type="text/plain"
 )
 def fetch_doc(doc_id: str) -> str:
     if doc_id not in docs:
@@ -67,10 +71,10 @@ def fetch_doc(doc_id: str) -> str:
     description="Rewrites the contents of the document in Markdown format."
 )
 def format_document(
-    doc_id: str = Field(description="Od of the document to format")
+    doc_id: str = Field(description="Id of the document to format")
 ) -> list[base.Message]:
     if doc_id not in docs:
-            raise ValueError(f"Doc with id {doc_id} not found")
+        raise ValueError(f"Doc with id {doc_id} not found")
 
     prompt = f"""
     Your goal is to reformat a document to be written with markdown syntax.
@@ -85,8 +89,6 @@ def format_document(
     """
 
     return [base.UserMessage(prompt)]
-
-    
 
 # TODO: Write a prompt to summarize a doc
 

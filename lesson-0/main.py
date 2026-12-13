@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 
-from animal import AnimalType, Animal
+from animal import Animal, AnimalType
 
-animals = []
 
-animals.append(Animal(type=AnimalType.DOG))
-animals.append(Animal(type=AnimalType.CAT))
-animals.append(Animal())
+def main() -> None:
+    animals: list[Animal] = []
 
-print(f"Animals: {animals}")
+    animals.append(Animal(animal_type=AnimalType.DOG))
+    animals.append(Animal(animal_type=AnimalType.CAT))
+    animals.append(Animal(animal_type=AnimalType.MOUSE))
+    animals.append(Animal())
+
+    print(f"Animals: {animals}")
+
+
+if __name__ == "__main__":
+    main()

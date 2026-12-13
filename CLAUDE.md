@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A learning sandbox that follows a Claude API course. Each `lesson-N/` folder is an independent experiment, mostly one runnable script. There is no shared package, no test suite and no linter. `README.md` has a one-paragraph summary per lesson. There is no `lesson-3`.
+A learning sandbox that follows a Claude API course. Each `lesson-N/` folder is an independent experiment, mostly one runnable script. There is no shared package, no test suite and no linter. `README.md` has a one-paragraph summary per lesson. There is no `lesson-3`. `lesson-0` is a plain-Python recap (`animal.py` + `main.py`, no API calls, no `.env` needed), not an API lesson.
 
 Because lessons are independent, helpers (`add_user_message`, `add_assistant_message`, `chat`, ...) are deliberately copy-pasted and then extended from lesson to lesson, so don't factor them into a shared module. A new lesson usually starts as a copy of the previous one's helpers.
 

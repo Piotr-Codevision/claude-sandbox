@@ -2,6 +2,17 @@
 
 from animal import Animal, AnimalType, Zoo
 
+def execute(cmd):
+    match cmd:
+        case ["go", cmd]:
+            print(f"going {cmd!r}")
+        case {"item": "sword"}:
+            print(f"pick up sword")
+        case int(n) if n > 0:
+            print(f"jumping {n} times")
+        case _:
+            print(f"unrecognized")
+
 
 def main() -> None:
     zoo = Zoo()
@@ -24,6 +35,11 @@ def main() -> None:
     print(f"Numbers: ", ",".join(str(x) for x in nums))
     sq_nums = [n * n for n in nums if n % 2]
     print(f"Squares odds: ", ",".join(str(x) for x in sq_nums))
+
+    execute(["go", "west"])
+    execute({"item": "sword"})
+    execute(5)
+    execute("what?")
 
 if __name__ == "__main__":
     main()
